@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import easyBike from "@/assets/easy-bike.webp";
 import easyBikeSmall from "@/assets/easy-bike-sm.webp";
-import { Ask, BatteryPhoto, CallBand, CloseUp, GroupTiles, Head, Lines, Months, More, Pack3D, Reveal, WhatsApp, onDark, useScroll } from "@/components/site/parts";
+import { Ask, BatteryPhoto, CallBand, GroupTiles, Head, Lines, Months, More, Pack3D, Reveal, WhatsApp, onDark, useScroll } from "@/components/site/parts";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { batteries, longest } from "@/data/batteries";
@@ -109,25 +109,19 @@ function Hero() {
   );
 }
 
-/** Who we are: the words fill with ink as the reader scrolls, then three close-ups show what they mean. */
+/** A point on the battery photo with a fine line out to its name. `up` runs the line above the pack, otherwise below. */
+const Callout = ({ x, y, up, end, wait, children }) => (
+  <Reveal wait={wait} className="pointer-events-none absolute" style={{ left: `${x}%`, top: `${y}%` }}>
+    <span className="absolute -left-1.5 -top-1.5 size-3 rounded-full border-2 border-white bg-[#0e8c9c] shadow-[0_0_0_4px_rgb(14_140_156/0.25)]" />
+    <span className={cn("absolute left-0 w-px bg-[#0a1b2e]/35", up ? "bottom-2 h-12 lg:h-20" : "top-2 h-10 lg:h-14")} />
+    <span className={cn("absolute whitespace-nowrap text-sm font-medium text-[#0a1b2e] lg:text-base", up ? "bottom-14 lg:bottom-[5.5rem]" : "top-[3.25rem] lg:top-[4.25rem]", end ? "right-0 translate-x-3" : "left-0 -translate-x-1/2")}>{children}</span>
+  </Reveal>
+);
+
+/** Who we are: a short statement, the whole pack in the studio, and the figures a driver counts on. */
 function Company() {
-  const { t, lang } = useSite();
-  const ref = useRef(null);
-  const zoom = useRef(null);
+  const { t } = useSite();
   const other = scene("phones");
-  const text = t(
-    "An easy-bike driver earns by the trip. That makes a battery a working tool. So we put first what a driver counts on: distance, charging time and years of service.",
-    "ইজি বাইক চালকের আয় হয় প্রতি ট্রিপে। তাই ব্যাটারি তার কাজের হাতিয়ার। আমরা গুরুত্ব দিই সেই বিষয়গুলোতে, যা চালকের প্রতিদিনের হিসাব: কতদূর চলবে, কত সময়ে চার্জ হবে, কত বছর টিকবে।",
-  );
-  useScroll(ref, (box, h) => {
-    const k = clamp((h * 0.86 - box.top) / (box.height + h * 0.3));
-    const words = ref.current.children;
-    for (let i = 0; i < words.length; i++) words[i].style.opacity = 0.16 + 0.84 * clamp(k * words.length * 1.1 - i, 0, 1);
-  });
-  useScroll(zoom, (box, h) => {
-    const k = clamp((h - box.top) / (h + box.height));
-    zoom.current.firstElementChild.style.transform = `scale(${1.22 - k * 0.2})`;
-  });
   const facts = [
     ["13.2", "kWh", t("in our largest pack", "আমাদের সবচেয়ে বড় ব্যাটারিতে")],
     ["50", t("months", "মাস"), t("of guarantee and warranty", "গ্যারান্টি ও ওয়ারেন্টি")],
@@ -135,44 +129,58 @@ function Company() {
     ["3", t("models", "মডেল"), t("for 51.2V and 64V bikes", "51.2V ও 64V ইজি বাইকের জন্য")],
   ];
   const tile = "dark relative min-w-0 overflow-hidden bg-[#0a1621] text-foreground";
-  const words = "absolute inset-x-0 bottom-0 p-6 lg:p-9";
   return (
-    <section className="relative overflow-hidden py-20 lg:py-36">
+    <section className="relative overflow-hidden py-20 lg:py-28">
       <div className="wrap">
-        <div className="grid gap-x-20 gap-y-10 lg:grid-cols-[2.4fr_1fr] lg:items-end">
-          <p key={lang} ref={ref} className="text-[clamp(1.6rem,1rem+2.3vw,3.1rem)] leading-[1.24] tracking-[-0.025em] [:lang(bn)_&]:leading-[1.45] [:lang(bn)_&]:tracking-normal">
-            {text.split(" ").map((w, i) => (
-              <span key={i}>{w} </span>
-            ))}
-          </p>
-          <Reveal className="border-l-2 border-teal pl-6">
-            <p className="text-muted-foreground lg:text-lg">{t("MyPower Technology supplies lithium batteries from Dhaka, with phones and accessories alongside.", "মাই পাওয়ার টেকনোলজি ঢাকা থেকে লিথিয়াম ব্যাটারি সরবরাহ করে, সঙ্গে আছে মোবাইল ও এক্সেসরিজ।")}</p>
-            <More to="/about" className="mt-6">{t("About MyPower", "আমাদের কথা")}</More>
-          </Reveal>
-        </div>
+        <Reveal className="grid gap-x-20 gap-y-6 lg:grid-cols-[1.15fr_1fr] lg:items-end">
+          <h2 className="h-section max-w-[20ch]">{t("Every trip is income. The battery makes it possible.", "প্রতি ট্রিপেই আয়, আর সেই আয়ের ভরসা ব্যাটারি")}</h2>
+          <div>
+            <p className="max-w-[54ch] text-muted-foreground lg:text-lg">{t("We put first what a driver counts on each day: distance, charging time and years of service. MyPower supplies lithium batteries from Dhaka, with phones and accessories alongside.", "কতদূর চলবে, কত সময়ে চার্জ হবে, কত বছর টিকবে: চালকের প্রতিদিনের এই হিসাবকেই আমরা গুরুত্ব দিই। ঢাকা থেকে আমরা সরবরাহ করি লিথিয়াম ব্যাটারি, সঙ্গে মোবাইল ও এক্সেসরিজ।")}</p>
+            <More to="/about" className="mt-5">{t("About MyPower", "আমাদের কথা")}</More>
+          </div>
+        </Reveal>
 
-        <div className="mt-14 grid gap-3 lg:mt-24 lg:h-[42rem] lg:grid-cols-[1.55fr_1fr] lg:grid-rows-2 lg:gap-4">
-          <Reveal className={cn(tile, "aspect-[4/5] sm:aspect-[16/11] lg:row-span-2 lg:aspect-auto")}>
-            <div ref={zoom} className="absolute inset-0 overflow-hidden">
-              <CloseUp pack={big} x={4} y={2} zoom={215} className="size-full origin-top bg-[#1c1c1c] max-lg:bg-[length:190%_auto]! max-sm:bg-[length:345%_auto]!" />
+        <div className="mt-10 grid gap-3 lg:mt-14 lg:h-[39rem] lg:grid-cols-[1.75fr_1fr] lg:grid-rows-2 lg:gap-4">
+          <Reveal className="relative flex min-w-0 flex-col overflow-hidden border border-[#dfe5ea] bg-[radial-gradient(70%_60%_at_50%_40%,#ffffff_0%,#eef3f6_55%,#d9e2e8_100%)] text-[#0a1b2e] lg:row-span-2">
+            <div className="grid grow place-items-center px-6 pb-20 pt-28 sm:px-12 lg:px-16 lg:pb-16 lg:pt-28">
+              <div className="relative w-full max-w-[44rem]">
+                <BatteryPhoto pack={big} sizes="(min-width: 1024px) 44rem, 88vw" loading="lazy" className="studio" />
+                <Callout x={32} y={12} up wait={0.3}>{t("Folding handles", "ভাঁজ করা হাতল")}</Callout>
+                <Callout x={93.5} y={22} up end wait={0.42}>{t("Terminals on top", "ওপরে টার্মিনাল")}</Callout>
+                <Callout x={50} y={93} wait={0.54}>{t("Voltage on the front", "সামনে লেখা ভোল্টেজ")}</Callout>
+              </div>
             </div>
-            <div className="shade absolute inset-0" />
-            <div className={words}>
-              <h3 className="text-2xl font-normal lg:text-4xl">{t("Built to be lifted, fitted and used", "তোলা, বসানো আর চালানোর জন্য তৈরি")}</h3>
-              <p className="mt-2 max-w-[44ch] text-[#c6d2db] lg:text-lg">{t("A closed case with two folding handles. The connections are on top, where you can reach them.", "বন্ধ কেস, দুটি ভাঁজ করা হাতল। সংযোগগুলো ওপরে, সহজেই হাতের নাগালে।")}</p>
+            <div className="border-t border-[#0a1b2e]/10 bg-white/55 p-6 lg:px-9 lg:py-7">
+              <h3 className="text-xl font-normal lg:text-2xl">{t("Built to be lifted, fitted and used", "তোলা, বসানো আর চালানোর জন্য তৈরি")}</h3>
+              <p className="mt-1.5 text-[#51606e]">{t("A closed case, with everything where your hand can reach it.", "বন্ধ কেস, সবকিছু সহজেই হাতের নাগালে।")}</p>
             </div>
           </Reveal>
-          <Reveal wait={0.08} className={cn(tile, "flex flex-col justify-between gap-6 p-6 lg:p-9")}>
+
+          <Reveal wait={0.08} className={cn(tile, "flex min-h-72 flex-col justify-between gap-8 p-6 lg:min-h-0 lg:p-8")}>
             <div className="call-glow absolute inset-0" aria-hidden="true" />
             <Lines />
-            <img src={big.photo.label} alt={t("The label of the 64V 206Ah pack", "64V 206Ah ব্যাটারির লেবেল")} loading="lazy" className="relative w-full max-w-md shadow-[0_24px_48px_-16px_#000] lg:max-w-[22rem]" />
-            <h3 className="relative text-xl font-normal lg:text-2xl">{t("The numbers are on the front", "সব তথ্য সামনেই লেখা")}</h3>
+            <div className="relative">
+              <h3 className="text-xl font-normal lg:text-2xl">{t("Charge at night, drive in the morning", "রাতে চার্জ, সকালে রাস্তায়")}</h3>
+              <p className="mt-1.5 text-[#b4c3cf]">{t("Full in about 7–8 hours on a 30A charger.", "30A চার্জারে প্রায় ৭–৮ ঘণ্টায় ফুল।")}</p>
+            </div>
+            <div className="relative" aria-hidden="true">
+              <div className="flex h-20 items-end gap-1.5 lg:h-24">
+                {Array.from({ length: 16 }, (_, i) => (
+                  <span key={i} className="grow bg-linear-to-t from-[#0e8c9c] to-[#4fd6e4]" style={{ height: `${22 + i * 5.2}%`, opacity: 0.3 + i * 0.0466 }} />
+                ))}
+              </div>
+              <div className="mt-3 flex justify-between text-sm tabular-nums text-[#9fb1bf]">
+                <span>{t("10 pm", "রাত ১০টা")}</span>
+                <span>{t("6 am", "সকাল ৬টা")}</span>
+              </div>
+            </div>
           </Reveal>
-          <Reveal wait={0.16} className={cn(tile, "group aspect-[4/3] lg:aspect-auto")}>
+
+          <Reveal wait={0.16} className={cn(tile, "group aspect-[4/3] sm:aspect-[2/1] lg:aspect-auto")}>
             <Link to="/products" className="absolute inset-0">
               <img src={other.src} srcSet={other.srcSet} sizes="(min-width: 1024px) 34rem, 92vw" alt="" loading="lazy" className="size-full object-cover object-[50%_62%] transition-transform duration-1000 group-hover:scale-105" />
               <span className="shade absolute inset-0" />
-              <span className={cn(words, "flex items-end justify-between gap-4")}>
+              <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-6 lg:p-8">
                 <span className="text-xl lg:text-2xl">{t("Phones and accessories too", "মোবাইল ও এক্সেসরিজও আছে")}</span>
                 <Icon icon={ArrowRightIcon} className="text-2xl transition-transform group-hover:translate-x-1" />
               </span>
@@ -180,13 +188,13 @@ function Company() {
           </Reveal>
         </div>
 
-        <dl className="mt-12 grid grid-cols-2 gap-x-6 gap-y-9 lg:mt-16 lg:grid-cols-4">
+        <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 lg:mt-14 lg:grid-cols-4 lg:gap-x-0">
           {facts.map(([n, unit, text], i) => (
-            <Reveal key={text} wait={i * 0.07} className="flex flex-col-reverse justify-end border-t pt-5">
-              <dt className="mt-1.5 text-sm text-muted-foreground lg:text-base">{text}</dt>
-              <dd className="text-4xl tabular-nums tracking-tight lg:text-6xl">
+            <Reveal key={text} wait={i * 0.07} className="flex flex-col-reverse justify-end border-l pl-5 lg:pl-8">
+              <dt className="mt-1 text-sm text-muted-foreground lg:text-base">{text}</dt>
+              <dd className="text-3xl tabular-nums tracking-tight lg:text-[2.75rem] lg:leading-tight">
                 {n}
-                <span className="ml-2 text-base tracking-normal text-teal lg:text-xl">{unit}</span>
+                <span className="ml-2 text-base tracking-normal text-teal lg:text-lg">{unit}</span>
               </dd>
             </Reveal>
           ))}
